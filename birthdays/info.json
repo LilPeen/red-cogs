@@ -1,0 +1,28 @@
+{
+    "author": [
+        "LilPeen"
+    ],
+    "min_bot_version": "3.5.0",
+    "min_python_version": [
+        3,
+        9,
+        0
+    ],
+    "hidden": false,
+    "disabled": false,
+    "type": "COG",
+    "name": "Birthdays",
+    "short": "Birthday cards at each member's local midnight, set with buttons and dropdowns.",
+    "description": "Members set their birthday with buttons/dropdowns or a typed date (prefix or slash). A card goes up in the birthday channel at the member's local midnight, with an optional role for the day, an upcoming list and a monthly post on the 1st. Age can be hidden.",
+    "install_msg": "Thanks for installing Birthdays. Set the channel with `[p]bdayset channel #channel`, then members use `[p]birthday set` (or /birthday set after `[p]slash sync`).",
+    "requirements": [
+        "tzdata"
+    ],
+    "tags": [
+        "birthday",
+        "birthdays",
+        "utility",
+        "slash"
+    ],
+    "end_user_data_statement": "This cog stores the birthday (month, day, optional year), timezone and age-privacy choice of members who set one."
+}

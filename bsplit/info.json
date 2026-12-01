@@ -1,0 +1,31 @@
+{
+    "author": [
+        "LilPeen"
+    ],
+    "min_bot_version": "3.5.0",
+    "min_python_version": [
+        3,
+        9,
+        0
+    ],
+    "hidden": false,
+    "disabled": false,
+    "type": "COG",
+    "name": "B-split",
+    "short": "Scan a receipt and split the bill in a thread: claim items, tax/tip by share, pay links, reminders.",
+    "description": "`[p]bsplit` with a receipt photo opens a thread with a live board. Everyone claims what they had, shared plates split between whoever picks them, tax and tip spread by share. When the payer taps Done, everyone gets their amount and the payer's pay info; 'sent'/'paid' in the thread or the I paid button ticks them off, with one reminder after 3 days. Receipt reading uses a vision model (Ollama or OpenAI-compatible). Optional web page per bill.",
+    "install_msg": "Thanks for installing B-split. For receipt scanning set a vision model: `[p]bsplitset url ...`, `[p]bsplitset model ...` (`[p]bsplitset api openai` for OpenAI-compatible servers; key via `[p]set api vision api_key,<key>`). Without one, the payer types the items. Optional web page: `[p]bsplitset web https://your.url 8797`.",
+    "requirements": [
+        "Pillow"
+    ],
+    "tags": [
+        "bills",
+        "money",
+        "split",
+        "receipt",
+        "vision",
+        "ollama",
+        "utility"
+    ],
+    "end_user_data_statement": "B-split stores bills people split (items, who claimed what, who paid) and the pay info people choose to save. `!bsplit pay` changes it; data deletion requests remove pay info."
+}

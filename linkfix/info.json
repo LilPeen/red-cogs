@@ -1,0 +1,32 @@
+{
+    "author": [
+        "LilPeen"
+    ],
+    "min_bot_version": "3.5.0",
+    "min_python_version": [
+        3,
+        9,
+        0
+    ],
+    "hidden": false,
+    "disabled": false,
+    "type": "COG",
+    "name": "LinkFix",
+    "short": "Social links (X, Instagram, Bluesky, Reddit, TikTok, Facebook, Threads...) re-posted as full cards with playable video.",
+    "description": "Replaces social media links Discord can't preview properly with a full post card: author, text, stats, photo gallery and the video as a playable file (yt-dlp + ffmpeg, shrunk to the server's upload limit). Video-site links are only touched when Discord's own preview can't play them.",
+    "install_msg": "Thanks for installing LinkFix. It needs ffmpeg/ffprobe on PATH (or `[p]linkfixset ffmpeg <path>`). It is on by default in every server: `[p]linkfix` for status, `[p]linkfix toggle` to turn it off, `[p]linkfixset` for tools. Give the bot Manage Messages if you want the original message replaced.",
+    "requirements": [
+        "yt-dlp"
+    ],
+    "tags": [
+        "social",
+        "embed",
+        "twitter",
+        "instagram",
+        "tiktok",
+        "reddit",
+        "video",
+        "yt-dlp"
+    ],
+    "end_user_data_statement": "This cog stores no user data. It downloads media from links people post, only to re-post it in the same channel."
+}

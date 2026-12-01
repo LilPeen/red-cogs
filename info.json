@@ -1,0 +1,9 @@
+{
+    "author": [
+        "LilPeen"
+    ],
+    "name": "red-cogs",
+    "short": "Cogs from the E-Flix crew: link fixer, picture triggers, bill splitter, birthdays, NFL pick'em.",
+    "description": "A handful of Red-DiscordBot cogs built for one friend group's server and cleaned up for everyone.",
+    "install_msg": "Thanks for adding the repo. `[p]cog list red-cogs` to see the cogs, then `[p]cog install red-cogs <cog>`."
+}

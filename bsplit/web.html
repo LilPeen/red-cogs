@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>B-split</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#15171a; --muted:#646b75; --line:#e3e6ea;
+  --accent:#1f9d55; --accent-ink:#ffffff; --accent-soft:#e3f5ea; --warn:#b45309; --warn-soft:#fdf1e2;
+  --chip:#eef0f3; --mine:#e3f5ea; --mine-line:#1f9d55; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111317; --card:#1a1d23; --ink:#eef0f3; --muted:#9aa1ab; --line:#2a2f37;
+    --accent:#34c26e; --accent-ink:#0b1a11; --accent-soft:#153523; --warn:#f0a95b; --warn-soft:#332413;
+    --chip:#252a32; --mine:#173a26; --mine-line:#34c26e; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{padding:8px 2px 4px}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.pill.open{background:var(--accent-soft);color:var(--accent)}
+.pill.done{background:var(--warn-soft);color:var(--warn)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);margin:14px 0;overflow:hidden}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0;padding:14px 16px 6px;font-weight:700}
+.note{padding:10px 16px;font-size:14px;color:var(--warn);background:var(--warn-soft);border-top:1px solid var(--line)}
+.people{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 16px}
+.who{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:99px;padding:5px 12px 5px 5px;font:inherit;font-size:15px;cursor:pointer;min-height:40px}
+.who.sel{border-color:var(--mine-line);background:var(--mine)}
+.who.add{padding-left:12px;color:var(--muted);border-style:dashed}
+.av{width:28px;height:28px;border-radius:50%;background:var(--chip);flex:none;object-fit:cover;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.item.mine{background:var(--mine)}
+.item .main{flex:1;min-width:0}
+.item .name{font-weight:600;overflow-wrap:anywhere}
+.item .qty{color:var(--muted);font-weight:500}
+.item .meta{font-size:13px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.item .price{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.tag{font-size:12px;background:var(--chip);border-radius:99px;padding:1px 8px;color:var(--ink)}
+.tag.left{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.tick{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;color:var(--ink)}
+.tick.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step{flex:none;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.step button{width:38px;height:42px;border:0;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.step span{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.step.on{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row .l{display:flex;gap:10px;align-items:center;min-width:0}
+.row .nm{overflow-wrap:anywhere}
+.row .st{font-size:13px;color:var(--muted)}
+.row.total{font-weight:700}
+.row.me{background:var(--mine)}
+.ok{color:var(--accent);font-weight:600}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.dock .in{max-width:640px;margin:0 auto}
+.dock .big{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dock .amt{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dock .lbl{color:var(--muted);font-size:14px}
+.dock .det{color:var(--muted);font-size:13px;margin-top:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{flex:1 1 auto;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  font:inherit;font-weight:600;font-size:15px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.cashapp{border-color:#00c244}.btn.venmo{border-color:#3d95ce}.btn.paypal{border-color:#0070e0}
+.paytext{white-space:pre-wrap;font-size:14px;padding:4px 16px 14px;color:var(--ink);overflow-wrap:anywhere}
+.foot{color:var(--muted);font-size:13px;text-align:center;padding:10px 0 4px}
+.foot a{color:inherit}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;
+  font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.empty{padding:16px;color:var(--muted)}
+.skel{height:22px;background:var(--chip);border-radius:6px;margin:14px 16px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">B-split</h1>
+    <div class="sub" id="sub"></div>
+  </header>
+
+  <section class="card" id="whoCard">
+    <h2>Who are you?</h2>
+    <div class="people" id="people"><div class="skel" style="width:60%"></div></div>
+  </section>
+
+  <section class="card">
+    <h2 id="itemsHead">What did you have?</h2>
+    <div id="items"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Who owes what</h2>
+    <div id="owes"></div>
+  </section>
+
+  <section class="card" id="payCard" hidden>
+    <h2 id="payHead">How to pay</h2>
+    <div class="paytext" id="payText"></div>
+  </section>
+
+  <div class="foot" id="foot">Payer tools (edit, split evenly, done) are in the Discord thread.</div>
+</div>
+
+<div class="dock" id="dock" hidden><div class="in" id="dockIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<dialog id="nameDlg">
+  <form method="dialog" id="nameForm">
+    <strong>Someone not on Discord</strong>
+    <input id="nameIn" maxlength="30" autocomplete="off" placeholder="Their name">
+    <div class="btns"><button class="btn" value="cancel" type="button" id="nameCancel">Cancel</button><button class="btn pri" value="ok">Add</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const tok = location.pathname.split('/').filter(Boolean).pop();
+  const API = '/api/s/' + tok;
+  const KEY = 'bsplit-me-' + tok;
+  let st = null, me = null, busy = false, lastJson = '';
+  try { me = localStorage.getItem(KEY); } catch (e) {}
+
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const money = c => (c < 0 ? '−$' : '$') + (Math.abs(c) / 100).toFixed(2);
+  const units = u => Number.isInteger(u) ? String(u) : u.toFixed(1);
+  const person = k => st && st.people.find(p => p.key === k);
+  const nameOf = k => (person(k) || {}).name || k.replace(/^n:/, '');
+  const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); };
+
+  function avatar(p) {
+    if (p && p.avatar) { const i = el('img', 'av'); i.src = p.avatar; i.alt = ''; i.loading = 'lazy'; return i; }
+    return el('span', 'av', ((p && p.name) || '?').trim().charAt(0).toUpperCase());
+  }
+
+  async function call(path, body) {
+    const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+    let d = null; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((d && d.error) || (r.status === 404 ? 'This link no longer works.' : 'Something went wrong (' + r.status + ').'));
+    return d;
+  }
+
+  async function load() {
+    if (busy) return;
+    try {
+      const d = await call('');
+      const j = JSON.stringify(d);
+      if (j !== lastJson) { lastJson = j; st = d; render(); }
+    } catch (e) {
+      if (!st) { $('title').textContent = 'B-split'; $('items').replaceChildren(el('div', 'empty', e.message)); }
+    }
+  }
+
+  function setMe(k) {
+    me = k; try { localStorage.setItem(KEY, k); } catch (e) {}
+    render();
+  }
+
+  async function claim(i, n) {
+    if (!me) { toast('Tap your name first'); $('whoCard').scrollIntoView({ behavior: 'smooth' }); return; }
+    busy = true;
+    try { const d = await call('/claim', { who: me, i, units: n }); st = d.state; lastJson = JSON.stringify(st); render(); }
+    catch (e) { toast(e.message); }
+    finally { busy = false; }
+  }
+
+  async function addName(name) {
+    busy = true;
+    try { const d = await call('/person', { name }); st = d.state; lastJson = JSON.stringify(st); setMe(d.key); toast('Added ' + name); }
+    catch (e) { toast(e.message); }
+    finally { busy = false; }
+  }
+
+  async function markPaid() {
+    const p = person(me); if (!p) return;
+    if (!confirm('Mark ' + p.name + ' as paid (' + money(p.left) + ')? The payer sees this in Discord.')) return;
+    busy = true;
+    try { const d = await call('/paid', { who: me }); st = d.state; lastJson = JSON.stringify(st); render(); toast('Marked paid ✅'); }
+    catch (e) { toast(e.message); }
+    finally { busy = false; }
+  }
+
+  function render() {
+    if (!st) return;
+    const open = st.status === 'open';
+    const payer = person(st.payer);
+    document.title = st.title + ' · B-split';
+    $('title').textContent = '🧾 ' + st.title;
+    const sub = $('sub'); sub.replaceChildren();
+    sub.append(el('span', 'pill ' + (st.settled ? '' : open ? 'open' : 'done'), st.settled ? 'Settled ✅' : open ? 'Claiming' : 'Paying back'));
+    sub.append(el('span', null, 'Paid by ' + (payer ? payer.name : 'someone') + (st.date ? ' · ' + st.date : '')));
+    sub.append(el('span', null, 'Total ' + money(st.totals.grand)));
+    if (me && !person(me)) { me = null; }
+
+    // who are you
+    const ppl = $('people'); ppl.replaceChildren();
+    for (const p of st.people) {
+      const b = el('button', 'who' + (p.key === me ? ' sel' : '')); b.type = 'button';
+      b.append(avatar(p), el('span', null, p.name + (p.payer ? ' (payer)' : '')));
+      b.onclick = () => setMe(p.key);
+      ppl.append(b);
+    }
+    if (open) {
+      const a = el('button', 'who add', '+ Someone not on Discord'); a.type = 'button';
+      a.onclick = () => { $('nameIn').value = ''; $('nameDlg').showModal(); $('nameIn').focus(); };
+      ppl.append(a);
+    }
+    if (!st.people.length) ppl.append(el('div', 'empty', 'Nobody yet.'));
+
+    // items
+    $('itemsHead').textContent = open ? 'What did you have?' : 'The bill';
+    const box = $('items'); box.replaceChildren();
+    if (!st.items.length) box.append(el('div', 'empty', 'No items yet. The payer adds them with ✏️ Edit in Discord.'));
+    for (const it of st.items) {
+      const mine = (it.claims.find(c => c.key === me) || {}).units || 0;
+      const row = el('div', 'item' + (mine ? ' mine' : ''));
+      const main = el('div', 'main');
+      const nm = el('div', 'name');
+      if (it.qty > 1) nm.append(el('span', 'qty', it.qty + '× '));
+      nm.append(document.createTextNode(it.name));
+      const meta = el('div', 'meta');
+      if (it.price < 0) meta.append(el('span', null, 'discount, shared by everyone'));
+      for (const c of it.claims) meta.append(el('span', 'tag', nameOf(c.key) + (it.qty > 1 && c.units !== 1 ? ' ×' + units(c.units) : '')));
+      if (it.price > 0 && it.left > 0.001) meta.append(el('span', 'tag left', it.qty > 1 ? units(it.left) + ' left' : 'unclaimed'));
+      if (it.price > 0 && it.qty === 1 && it.claims.length > 1) meta.append(el('span', null, 'split ' + it.claims.length + ' ways'));
+      main.append(nm, meta);
+      row.append(main, el('div', 'price', money(it.price)));
+      if (it.price > 0) {
+        if (it.qty > 1) {
+          const s = el('div', 'step' + (mine ? ' on' : ''));
+          const minus = el('button', null, '−'), plus = el('button', null, '+');
+          minus.type = plus.type = 'button';
+          minus.setAttribute('aria-label', 'one less ' + it.name); plus.setAttribute('aria-label', 'one more ' + it.name);
+          minus.disabled = !open || !mine; plus.disabled = !open || mine >= it.qty;
+          minus.onclick = () => claim(it.i, mine - 1); plus.onclick = () => claim(it.i, mine + 1);
+          s.append(minus, el('span', null, units(mine)), plus);
+          row.append(s);
+        } else {
+          const t = el('button', 'tick' + (mine ? ' on' : ''), mine ? '✓' : '+'); t.type = 'button';
+          t.setAttribute('aria-label', (mine ? 'remove ' : 'I had ') + it.name);
+          t.disabled = !open; t.onclick = () => claim(it.i, mine ? 0 : 1);
+          row.append(t);
+        }
+      }
+      box.append(row);
+    }
+    if (st.items.length) {
+      const T = st.totals;
+      const sum = el('div', 'row');
+      const parts = ['Items ' + money(T.items), st.tax_set ? 'Tax ' + money(T.tax) : 'Tax not set yet', T.tip ? 'Tip ' + money(T.tip) : 'No tip'];
+      if (T.disc) parts.push('Discount ' + money(-T.disc));
+      sum.append(el('span', 'st', parts.join(' · ')), el('strong', null, money(T.grand)));
+      box.append(sum);
+    }
+    for (const w of st.warn || []) box.append(el('div', 'note', '⚠️ ' + w));
+
+    // who owes what
+    const ow = $('owes'); ow.replaceChildren();
+    const list = st.people.filter(p => p.total || p.payer).sort((a, b) => b.total - a.total);
+    for (const p of list) {
+      const r = el('div', 'row' + (p.key === me ? ' me' : ''));
+      const l = el('div', 'l'); l.append(avatar(p));
+      const t = el('div'); t.append(el('div', 'nm', p.name));
+      let s = '';
+      if (p.payer) s = 'paid the bill';
+      else if (p.paid) s = '✅ paid';
+      else if (p.sent) s = '💰 sent ' + money(p.sent) + ', ' + money(p.left) + ' left';
+      else if (!open) s = '⏳ not paid yet';
+      if (s) t.append(el('div', 'st' + (p.paid ? ' ok' : ''), s));
+      l.append(t);
+      r.append(l, el('strong', null, money(p.total)));
+      ow.append(r);
+    }
+    const waiting = st.people.filter(p => !p.total && !p.payer);
+    if (waiting.length) ow.append(el('div', 'row st', 'Nothing picked yet: ' + waiting.map(p => p.name).join(', ')));
+    if (st.totals.unclaimed > 0) ow.append(el('div', 'note', 'Still unclaimed: ' + money(st.totals.unclaimed) + '. Whose is it?'));
+    if (!list.length && !waiting.length) ow.append(el('div', 'empty', 'Nobody has picked anything yet.'));
+
+    // pay info
+    $('payCard').hidden = !st.pay_text;
+    $('payHead').textContent = 'How to pay ' + (payer ? payer.name : 'the payer');
+    $('payText').textContent = st.pay_text || '';
+
+    // footer
+    const f = $('foot'); f.replaceChildren(document.createTextNode('Payer tools (edit, split evenly, done) are in the Discord thread. '));
+    if (st.discord) { const a = el('a', null, 'Open the thread'); a.href = st.discord; a.rel = 'noopener'; f.append(a); }
+
+    renderDock(open);
+  }
+
+  function renderDock(open) {
+    const d = $('dock'), inn = $('dockIn'); inn.replaceChildren();
+    const p = person(me);
+    if (!p) { d.hidden = false; inn.append(el('div', 'lbl', open ? 'Tap your name above, then tick what you had.' : 'Tap your name above to see what you owe.')); return; }
+    d.hidden = false;
+    const big = el('div', 'big');
+    if (p.payer) {
+      const owed = st.people.filter(x => !x.payer && !x.paid).reduce((a, x) => a + x.left, 0);
+      big.append(el('div', 'lbl', 'You paid the bill. Still owed to you'), el('div', 'amt', money(owed)));
+      inn.append(big);
+      inn.append(el('div', 'det', 'Your own share: ' + money(p.total) + (open ? ' so far' : '') + '. Mark people paid with ⚙️ Payer in Discord.'));
+      return;
+    }
+    if (p.paid) { big.append(el('div', 'lbl', p.name + ' is all paid'), el('div', 'amt ok', '✅')); inn.append(big); return; }
+    big.append(el('div', 'lbl', (open ? 'Your share so far' : 'You owe ' + nameOf(st.payer).split(' ')[0])), el('div', 'amt', money(open ? p.total : p.left)));
+    inn.append(big);
+    const bits = [];
+    if (p.items.length) bits.push(p.items.length + ' item' + (p.items.length > 1 ? 's' : '') + ' ' + money(p.items.reduce((a, x) => a + x[2], 0)));
+    if (p.tax) bits.push('tax ' + money(p.tax));
+    if (p.tip) bits.push('tip ' + money(p.tip));
+    if (p.disc) bits.push('discount −' + money(p.disc));
+    if (p.sent) bits.push('already sent ' + money(p.sent));
+    inn.append(el('div', 'det', bits.length ? bits.join(' · ') : 'Tick what you had above.'));
+    if (open) { if (p.total) inn.append(el('div', 'det', 'Pay once the payer taps Done, so the amount is final.')); return; }
+    const btns = el('div', 'btns');
+    const pay = p.pay || { links: [], zelle: [], other: [] };
+    const names = { cashapp: 'Cash App', venmo: 'Venmo', paypal: 'PayPal' };
+    for (const L of pay.links) { const a = el('a', 'btn ' + L.kind, names[L.kind] + ' ' + L.label); a.href = L.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; btns.append(a); }
+    for (const z of pay.zelle) {
+      const b = el('button', 'btn', 'Zelle ' + z + ' (copy)'); b.type = 'button';
+      b.onclick = async () => { try { await navigator.clipboard.writeText(z.replace(/[^\d@\w.+-]/g, '')); toast('Copied ' + z); } catch (e) { toast(z); } };
+      btns.append(b);
+    }
+    const done = el('button', 'btn pri', '💸 I paid'); done.type = 'button'; done.onclick = markPaid;
+    btns.append(done);
+    inn.append(btns);
+  }
+
+  $('nameForm').addEventListener('submit', e => {
+    const v = $('nameIn').value.trim();
+    if (e.submitter && e.submitter.value === 'ok' && v.length >= 2) addName(v);
+  });
+  $('nameCancel').onclick = () => $('nameDlg').close();
+
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 8000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>

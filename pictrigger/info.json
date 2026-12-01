@@ -1,0 +1,30 @@
+{
+    "author": [
+        "LilPeen"
+    ],
+    "min_bot_version": "3.5.0",
+    "min_python_version": [
+        3,
+        9,
+        0
+    ],
+    "hidden": false,
+    "disabled": false,
+    "type": "COG",
+    "name": "PicTrigger",
+    "short": "Auto-replies when a posted picture shows someone or something on your list (vision AI).",
+    "description": "Admins add triggers (a name and a reply). Every posted picture gets a one-line description from a vision model (Ollama or any OpenAI-compatible server); when it names a trigger, the bot replies. Per-trigger chance and cooldown, test command shows what the AI sees.",
+    "install_msg": "Thanks for installing PicTrigger. Point it at a vision model first: `[p]pictriggerset url http://localhost:11434` and `[p]pictriggerset model <model>` (Ollama), or `[p]pictriggerset api openai` + your /v1 URL. API key if needed: `[p]set api vision api_key,<key>`. Then `[p]pictrigger add \"Name\" reply`.",
+    "requirements": [
+        "Pillow"
+    ],
+    "tags": [
+        "vision",
+        "ai",
+        "ollama",
+        "fun",
+        "autoreply",
+        "images"
+    ],
+    "end_user_data_statement": "PicTrigger stores the picture triggers admins add (a name to look for and a reply). Posted pictures are sent to the vision server the bot owner configured, to be described; nothing about them is stored."
+}
